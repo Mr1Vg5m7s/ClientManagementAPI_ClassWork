@@ -1,61 +1,76 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ClientManagementAPI.Exceptions;
+using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 
 namespace ClientManagementAPI.Middleware
-{       public class ErrorHandlingMiddleware
+{
+    public class ErrorHandlingMiddleware
+    {
+        private readonly RequestDelegate _next;
+        private readonly ILogger<ErrorHandlingMiddleware> _logger;
+
+        public ErrorHandlingMiddleware(
+            RequestDelegate next,
+            ILogger<ErrorHandlingMiddleware> logger)
         {
-            private readonly RequestDelegate _next;
-            private readonly ILogger<ErrorHandlingMiddleware> _logger;
+            _next = next;
+            _logger = logger;
+        }
 
-            public ErrorHandlingMiddleware(
-                RequestDelegate next,
-                ILogger<ErrorHandlingMiddleware> logger)
+        public async Task InvokeAsync(HttpContext context)
+        {
+            try
             {
-                _next = next;
-                _logger = logger;
+                await _next(context);
             }
-
-            public async Task InvokeAsync(HttpContext context)
+            catch (Exception ex)
             {
-                try
-                {
-                    await _next(context);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(
-                        ex,
-                        "Unhandled exception occurred while processing request.");
+                _logger.LogError(
+                    ex,
+                    "Unhandled exception occurred while processing request.");
 
-                    await HandleExceptionAsync(context, ex);
-                }
-            }
-
-            private static async Task HandleExceptionAsync(
-                HttpContext context,
-                Exception exception)
-            {
-                context.Response.Clear();
-
-                context.Response.StatusCode =
-                    StatusCodes.Status500InternalServerError;
-
-                context.Response.ContentType = "application/problem+json";
-
-                var problem = new ProblemDetails
-                {
-                    Status = StatusCodes.Status500InternalServerError,
-                    Title = "Internal Server Error",
-                    Detail = "An unexpected error occurred.",
-                    Instance = context.Request.Path
-                };
-
-                problem.Extensions["traceId"] =
-                    context.TraceIdentifier;
-
-                var json = JsonSerializer.Serialize(problem);
-
-                await context.Response.WriteAsync(json);
+                await HandleExceptionAsync(context, ex);
             }
         }
+
+
+        private static async Task HandleExceptionAsync(HttpContext context, Exception exception)
+        {
+            context.Response.Clear();
+
+            var statusCode = exception switch
+            {
+                ClientNotFoundException => StatusCodes.Status404NotFound,
+                ArgumentException => StatusCodes.Status400BadRequest,
+                _ => StatusCodes.Status500InternalServerError
+            };
+
+            context.Response.StatusCode = statusCode;
+            context.Response.ContentType = "application/problem+json";
+
+            var problem = new ProblemDetails
+            {
+                Status = statusCode,
+                Title = statusCode switch
+                {
+                    400 => "Bad Request",
+                    404 => "Not Found",
+                    _ => "Internal Server Error"
+                },
+                Detail = statusCode switch
+                {
+                    400 => exception.Message,
+                    404 => exception.Message,
+                    _ => "An unexpected error occurred."
+                },
+                Instance = context.Request.Path
+            };
+
+            problem.Extensions["traceId"] = context.TraceIdentifier;
+
+            await context.Response.WriteAsync(
+                JsonSerializer.Serialize(problem));
+        }
+    }
+
 }

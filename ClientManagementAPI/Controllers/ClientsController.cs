@@ -1,5 +1,6 @@
 ﻿using ClientManagementAPI.Data;
 using ClientManagementAPI.DTO.ClientDTO;
+using ClientManagementAPI.Exceptions;
 using ClientManagementAPI.Interfaces;
 using ClientManagementAPI.Model;
 using Microsoft.AspNetCore.Http;
@@ -90,6 +91,18 @@ namespace ClientManagementAPI.Controllers
             }
 
             return NoContent();
+        }
+
+        [HttpGet("{id}/test-not-found")]
+        public IActionResult TestNotFound(int id)
+        {
+            throw new ClientNotFoundException(id);
+        }
+
+        [HttpGet("test-not-found")]
+        public IActionResult TestError(int id)
+        {
+            throw new ClientNotFoundException(id);
         }
     }
 

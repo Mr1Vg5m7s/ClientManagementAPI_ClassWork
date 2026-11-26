@@ -4,12 +4,15 @@ using ClientManagementAPI.Profiles;
 using ClientManagementAPI.Interfaces;
 using ClientManagementAPI.Services;
 using ClientManagementAPI.DTO.ClientDTO;
+using ClientManagementAPI.Validators;
 using FluentValidation;
 using ClientManagementAPI.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+
+builder.Services.AddProblemDetails();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
@@ -34,13 +37,15 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+
+app.UseMiddleware<ErrorHandlingMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-app.UseExceptionHandler();
-app.UseMiddleware<ErrorHandlingMiddleware>();
 
 app.UseHttpsRedirection();
 
