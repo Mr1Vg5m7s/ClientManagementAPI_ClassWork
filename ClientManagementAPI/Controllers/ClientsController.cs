@@ -104,6 +104,14 @@ namespace ClientManagementAPI.Controllers
         {
             throw new ClientNotFoundException(id);
         }
+
+        [HttpGet("divide")]
+        public IActionResult Divide()
+        {
+            var result = 10 / int.Parse("0");
+
+            return Ok(result);
+        }
     }
 
 }

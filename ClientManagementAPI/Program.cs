@@ -1,12 +1,11 @@
-using Microsoft.EntityFrameworkCore;
 using ClientManagementAPI.Data;
-using ClientManagementAPI.Profiles;
-using ClientManagementAPI.Interfaces;
-using ClientManagementAPI.Services;
 using ClientManagementAPI.DTO.ClientDTO;
-using ClientManagementAPI.Validators;
-using FluentValidation;
+using ClientManagementAPI.Interfaces;
 using ClientManagementAPI.Middleware;
+using ClientManagementAPI.Profiles;
+using ClientManagementAPI.Services;
+using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,9 +36,13 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+app.UseMiddleware<ExceptionMiddleware>();
 app.UseExceptionHandler();
 
+app.UseMiddleware<RequestIdMiddleware>();
 app.UseMiddleware<ErrorHandlingMiddleware>();
+app.UseMiddleware<RequestLoggingMiddleware>();
+
 
 if (app.Environment.IsDevelopment())
 {
@@ -54,3 +57,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
