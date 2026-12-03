@@ -8,6 +8,7 @@ public class ClientCreateDtoValidator : AbstractValidator<ClientCreateDto>
     public ClientCreateDtoValidator(IClientsService clientsService)
     {
 
+        _clientsService = clientsService;
 
         RuleFor(x => x.FullName)
             .NotEmpty()            
@@ -17,7 +18,6 @@ public class ClientCreateDtoValidator : AbstractValidator<ClientCreateDto>
             .MaximumLength(100)
             .WithMessage("FullName cannot exceed 100 characters.");
 
-        _clientsService = clientsService;
 
         RuleFor(x => x.Email)
             .NotEmpty()

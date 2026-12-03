@@ -1,4 +1,5 @@
 ﻿using ClientManagementAPI.Model;
+using ClientManagementAPI.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClientManagementAPI.Data
@@ -11,10 +12,13 @@ namespace ClientManagementAPI.Data
         {
         }
 
+
         public DbSet<Client> Clients { get; set; }
         public DbSet<Order> Orders { get; set; }
 
         public DbSet<FileMetadata> Files { get; set; }
+
+        public DbSet<Product> Products { get; set; }
 
         protected override void OnModelCreating(
     ModelBuilder modelBuilder)

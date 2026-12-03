@@ -1,19 +1,22 @@
-﻿using System.Diagnostics;
+﻿using Azure.Core;
+using System.Diagnostics;
+using ClientManagementAPI.Middleware;
 
 namespace ClientManagementAPI.Middleware
 {
         public class RequestLoggingMiddleware
-        {
+    {
             private readonly RequestDelegate _next;
             private readonly ILogger<RequestLoggingMiddleware> _logger;
 
-            public RequestLoggingMiddleware(RequestDelegate next, ILogger<RequestLoggingMiddleware> logger)
-            {
-                _next = next;
-                _logger = logger;
-            }
+        public RequestLoggingMiddleware(RequestDelegate next, ILogger<RequestLoggingMiddleware> logger)
+        {
+            _next = next;
+            _logger = logger;
+        }
+        
 
-            public async Task InvokeAsync(HttpContext context)
+        public async Task InvokeAsync(HttpContext context)
             {
             var stopwatch = Stopwatch.StartNew();
             _logger.LogInformation(
@@ -41,6 +44,7 @@ namespace ClientManagementAPI.Middleware
                 }
                 else
                 {
+                  
                     _logger.LogInformation(
                     "Request finished: {Method} {Path} completed in {ElapsedMilliseconds} ms | Status: {StatusCode}",
                      context.Request.Method,

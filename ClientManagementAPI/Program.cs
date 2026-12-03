@@ -36,7 +36,7 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-app.UseMiddleware<ExceptionMiddleware>();
+//app.UseMiddleware<ExceptionMiddleware>();
 app.UseExceptionHandler();
 
 app.UseMiddleware<RequestIdMiddleware>();
