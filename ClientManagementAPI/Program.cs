@@ -4,8 +4,11 @@ using ClientManagementAPI.Interfaces;
 using ClientManagementAPI.Middleware;
 using ClientManagementAPI.Profiles;
 using ClientManagementAPI.Services;
+using ClientManagementAPI.Repository;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using ClientManagementAPI.Repository.Interfaces;
+using ClientManagementAPI.Repository.Interface;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,7 +22,20 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     )
 );
 
+/**/
+builder.Services.AddTransient<ITransientService, TransientService>();
+
+builder.Services.AddScoped<IScopedService, ScopedService>();
+
+builder.Services.AddSingleton<ISingletonService, SingletonService>();
+
+/**/
+builder.Services.AddScoped<IClientsRepository, ClientsRepository>();
+builder.Services.AddScoped<IOrderRepository, OrdersRepository>();
+
+builder.Services.AddScoped<IOrdersService, OrdersService>();
 builder.Services.AddScoped<IClientsService, ClientsService>();
+//
 builder.Services.AddScoped<IFileService, FileService>();
 
 builder.Services.AddScoped<IValidator<ClientCreateDto>, ClientCreateDtoValidator>();
@@ -42,6 +58,7 @@ app.UseExceptionHandler();
 app.UseMiddleware<RequestIdMiddleware>();
 app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
+
 
 
 if (app.Environment.IsDevelopment())

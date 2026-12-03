@@ -2,12 +2,13 @@
 using ClientManagementAPI.Data;
 using ClientManagementAPI.DTO.OrderDTO;
 using ClientManagementAPI.DTOs;
+using ClientManagementAPI.Interfaces;
 using ClientManagementAPI.Model;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClientManagementAPI.Services
 {
-    public class OrdersService
+    public class OrdersService : IOrdersService
     {
         private readonly ApplicationDbContext _context;
         private readonly IMapper _mapper;
